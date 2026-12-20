@@ -6,6 +6,7 @@ from contextlib import asynccontextmanager
 
 import structlog
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.middleware.cors import CORSMiddleware
 from qdrant_client import AsyncQdrantClient
 from redis.asyncio import Redis
 from sqlalchemy import text
@@ -82,6 +83,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         version=app_settings.app_version if app_settings else "0.1.0",
         description="KnowledgeHub backend API",
         lifespan=app_lifespan,
+    )
+
+    runtime_settings = app_settings or get_settings()
+    application.add_middleware(
+        CORSMiddleware,
+        allow_origins=runtime_settings.cors_allowed_origins,
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
     )
 
     if app_settings is not None:
