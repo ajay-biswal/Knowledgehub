@@ -31,3 +31,14 @@ class DocumentVersionUploadResponse(BaseModel):
     workspace_id: UUID
     title: str
     version: DocumentVersionResponse
+
+
+class DocumentListItem(BaseModel):
+    """Document metadata with its latest uploaded version, if present."""
+
+    document_id: UUID
+    workspace_id: UUID
+    title: str
+    description: str | None
+    created_at: datetime
+    latest_version: DocumentVersionResponse | None
