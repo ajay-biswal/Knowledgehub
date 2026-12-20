@@ -4,6 +4,7 @@ from typing import Annotated, cast
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile, status
+from sqlalchemy import and_, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from knowledgehub.api.dependencies.auth import (
@@ -15,6 +16,7 @@ from knowledgehub.api.dependencies.database import get_db_session
 from knowledgehub.infrastructure.storage import DocumentStorage
 from knowledgehub.models import Document, DocumentVersion
 from knowledgehub.schemas.documents import (
+    DocumentListItem,
     DocumentUploadResponse,
     DocumentVersionResponse,
     DocumentVersionUploadResponse,
@@ -42,6 +44,55 @@ def _validation_http_error(error: UploadValidationError) -> HTTPException:
         return HTTPException(status_code=415, detail=detail)
     return HTTPException(status_code=400, detail=detail)
 
+
+@router.get(
+    "/workspaces/{workspace_id}/documents",
+    response_model=list[DocumentListItem],
+)
+async def list_workspace_documents(
+    workspace_id: UUID,
+    access: Annotated[
+        WorkspaceAccess,
+        Depends(require_workspace_permission(WorkspacePermission.READ)),
+    ],
+    session: Annotated[AsyncSession, Depends(get_db_session)],
+) -> list[DocumentListItem]:
+    """List documents visible to the caller in one authorized workspace."""
+    if access.workspace.id != workspace_id:
+        raise HTTPException(status_code=404, detail="workspace_not_found")
+
+    latest_version_number = (
+        select(func.max(DocumentVersion.version_number))
+        .where(DocumentVersion.document_id == Document.id)
+        .correlate(Document)
+        .scalar_subquery()
+    )
+    result = await session.execute(
+        select(Document, DocumentVersion)
+        .outerjoin(
+            DocumentVersion,
+            and_(
+                DocumentVersion.document_id == Document.id,
+                DocumentVersion.version_number == latest_version_number,
+            ),
+        )
+        .where(
+            Document.workspace_id == workspace_id,
+            Document.organization_id == access.workspace.organization_id,
+        )
+        .order_by(Document.created_at.desc(), Document.id)
+    )
+    return [
+        DocumentListItem(
+            document_id=document.id,
+            workspace_id=document.workspace_id,
+            title=document.title,
+            description=document.description,
+            created_at=document.created_at,
+            latest_version=DocumentVersionResponse.model_validate(version) if version else None,
+        )
+        for document, version in result.all()
+    ]
 
 @router.post(
     "/workspaces/{workspace_id}/documents",
