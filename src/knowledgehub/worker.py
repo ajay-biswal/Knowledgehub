@@ -10,6 +10,8 @@ from knowledgehub.core.config import get_settings
 from knowledgehub.infrastructure.database import create_database
 from knowledgehub.infrastructure.kafka import KafkaProducer
 from knowledgehub.infrastructure.kafka_consumer import KafkaConsumerAdapter
+from knowledgehub.infrastructure.storage import LocalFilesystemStorage
+from knowledgehub.services.document_event_handlers import DocumentUploadedHandler
 from knowledgehub.services.event_consumer import (
     EventProcessingPipeline,
     KafkaDeadLetterPublisher,
@@ -29,10 +31,15 @@ async def run_worker() -> None:
         loop.add_signal_handler(signal_name, stop.set)
 
     consumer = KafkaConsumerAdapter(settings)
+    handlers = handlers_for_contract_observer()
+    handlers["document.uploaded"] = DocumentUploadedHandler(
+        LocalFilesystemStorage(settings.document_storage_root),
+        settings,
+    )
     pipeline = EventProcessingPipeline(
         session_factory,
         settings.kafka_consumer_group_id,
-        handlers_for_contract_observer(),
+        handlers,
     )
     worker = KafkaEventWorker(
         consumer,
