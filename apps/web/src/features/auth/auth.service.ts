@@ -26,7 +26,7 @@ export async function signUp(credentials: RegisterCredentials): Promise<AuthUser
 
 export function restoreSession(): Promise<AuthUser | null> {
   if (!sessionRestorePromise) {
-    sessionRestorePromise = apiRequest<AuthResponse>("/auth/refresh", { method: "POST })
+    sessionRestorePromise = apiRequest<AuthResponse>("/auth/refresh", { method: "POST" })
       .then(saveSession)
       .catch(() => {
         setAccessToken(null);
