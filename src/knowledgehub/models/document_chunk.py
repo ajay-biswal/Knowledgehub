@@ -22,6 +22,12 @@ class DocumentChunk(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         CheckConstraint("end_char > start_char", name="end_char_after_start"),
         CheckConstraint("word_count > 0", name="word_count_positive"),
         ForeignKeyConstraint(
+            ["document_version_id", "organization_id"],
+            ["document_versions.id", "document_versions.organization_id"],
+            name="fk_document_chunks_version_organization",
+            ondelete="CASCADE",
+        ),
+        ForeignKeyConstraint(
             ["document_id", "organization_id"],
             ["documents.id", "documents.organization_id"],
             name="fk_document_chunks_document_organization",
@@ -35,9 +41,7 @@ class DocumentChunk(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         ForeignKey("organizations.id", ondelete="CASCADE"), nullable=False
     )
     document_id: Mapped[UUID] = mapped_column(nullable=False)
-    document_version_id: Mapped[UUID] = mapped_column(
-        ForeignKey("document_versions.id", ondelete="CASCADE"), nullable=False
-    )
+    document_version_id: Mapped[UUID] = mapped_column(nullable=False)
     chunk_index: Mapped[int] = mapped_column(Integer, nullable=False)
     content: Mapped[str] = mapped_column(Text, nullable=False)
     start_char: Mapped[int] = mapped_column(Integer, nullable=False)
