@@ -21,6 +21,10 @@ export function listWorkspaces(organizationId: string): Promise<Workspace[]> {
   return apiRequest<Workspace[]>(`/workspaces/organizations/${organizationId}`);
 }
 
+export function getWorkspace(workspaceId: string): Promise<Workspace> {
+  return apiRequest<Workspace>(`/workspaces/${workspaceId}`);
+}
+
 export function createWorkspace(
   organizationId: string,
   input: CreateWorkspaceInput,
