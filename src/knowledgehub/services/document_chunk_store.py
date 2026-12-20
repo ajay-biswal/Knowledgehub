@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from uuid import UUID
+
 from sqlalchemy import delete
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -12,9 +14,9 @@ from knowledgehub.services.document_processing import TextChunk
 async def replace_document_chunks(
     session: AsyncSession,
     *,
-    organization_id,
-    document_id,
-    document_version_id,
+    organization_id: UUID,
+    document_id: UUID,
+    document_version_id: UUID,
     chunks: tuple[TextChunk, ...],
 ) -> int:
     """Replace one version's chunks atomically; retries produce the same rows."""
