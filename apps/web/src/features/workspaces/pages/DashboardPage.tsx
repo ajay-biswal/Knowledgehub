@@ -7,13 +7,14 @@ interface DashboardPageProps {
   user: AuthUser;
   onSignOut: () => void;
   signOutError: string | null;
+  onOpenWorkspace: (workspace: Workspace) => void;
 }
 
 function toSlug(value: string): string {
   return value.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 }
 
-export function DashboardPage({ user, onSignOut, signOutError }: DashboardPageProps) {
+export function DashboardPage({ user, onSignOut, signOutError, onOpenWorkspace }: DashboardPageProps) {
   const [organizations, setOrganizations] = useState<Organization[]>([]);
   const [workspaces, setWorkspaces] = useState<Workspace[]>([]);
   const [selectedOrganizationId, setSelectedOrganizationId] = useState("");
@@ -179,11 +180,11 @@ export function DashboardPage({ user, onSignOut, signOutError }: DashboardPagePr
               ) : (
                 <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                   {workspaces.map((workspace) => (
-                    <article key={workspace.id} className="rounded-lg border border-slate-200 p-4 transition hover:border-violet-300">
+                    <button type="button" key={workspace.id} onClick={() => onOpenWorkspace(workspace)} className="rounded-lg border border-slate-200 p-4 text-left transition hover:border-violet-300 hover:bg-slate-50">
                       <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-violet-50 text-sm font-semibold text-violet-700">W</div>
                       <h4 className="mt-3 font-medium text-slate-900">{workspace.name}</h4>
                       <p className="mt-1 text-xs text-slate-500">{workspace.slug}</p>
-                    </article>
+                    </button>
                   ))}
                 </div>
               )}
