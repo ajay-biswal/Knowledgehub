@@ -5,6 +5,7 @@ import type { AuthUser } from "./features/auth/types";
 import { SignInPage } from "./features/auth/pages/SignInPage";
 import { SignUpPage } from "./features/auth/pages/SignUpPage";
 import { DashboardPage } from "./features/workspaces/pages/DashboardPage";
+import { DocumentLibraryRoute } from "./features/documents/pages/DocumentLibraryRoute";
 
 function AppRoutes() {
   const [user, setUser] = useState<AuthUser | null>(null);
@@ -84,8 +85,15 @@ function AppRoutes() {
               user={user}
               onSignOut={() => void handleSignOut()}
               signOutError={signOutError}
+              onOpenWorkspace={(workspace) => navigate(`/app/workspaces/${workspace.id}`)}
             />
           ) : <Navigate to="/sign-in" replace />
+        }
+      />
+      <Route
+        path="/app/workspaces/:workspaceId"
+        element={
+          user ? <DocumentLibraryRoute onBack={() => navigate("/app", { replace: true })} /> : <Navigate to="/sign-in" replace />
         }
       />
       <Route path="*" element={<Navigate to={user ? "/app" : "/sign-in"} replace />} />
