@@ -66,11 +66,9 @@ function AppRoutes() {
         element={
           user ? <Navigate to="/app" replace /> : (
             <SignUpPage
-              onAuthenticated={() => {
-                void restoreSession().then((restoredUser) => {
-                  if (restoredUser) setUser(restoredUser);
-                  else window.location.assign("/app");
-                });
+              onAuthenticated={(authenticatedUser) => {
+                setUser(authenticatedUser);
+                navigate("/app", { replace: true });
               }}
               onSignIn={() => navigate("/sign-in")}
             />
