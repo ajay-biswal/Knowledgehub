@@ -2,9 +2,10 @@ import { useState, type FormEvent } from "react";
 import { AuthField } from "../components/AuthField";
 import { AuthLayout } from "../components/AuthLayout";
 import { signUp } from "../auth.service";
+import type { AuthUser } from "../types";
 
 interface SignUpPageProps {
-  onAuthenticated: () => void;
+  onAuthenticated: (user: AuthUser) => void;
   onSignIn: () => void;
 }
 
@@ -29,8 +30,8 @@ export function SignUpPage({ onAuthenticated, onSignIn }: SignUpPageProps) {
     }
     setIsSubmitting(true);
     try {
-      await signUp({ display_name: displayName.trim(), email: email.trim(), password });
-      onAuthenticated();
+      const user = await signUp({ display_name: displayName.trim(), email: email.trim(), password });
+      onAuthenticated(user);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Unable to create account.");
     } finally {
