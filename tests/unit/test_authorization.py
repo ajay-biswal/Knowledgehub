@@ -1,6 +1,9 @@
 """RBAC policy matrix coverage."""
 
 import pytest
+from types import SimpleNamespace
+
+from knowledgehub.api.dependencies.auth import WorkspaceAccess, _effective_workspace_role
 
 from knowledgehub.services.permissions import (
     OrganizationPermission,
@@ -49,3 +52,28 @@ def test_workspace_admin_cannot_grant_admin_and_member_cannot_manage_members() -
     assert not may_manage_workspace_members("member", "admin", "admin")
     assert may_manage_workspace_members("admin", None, "admin")
     assert not may_manage_workspace_members("member", "editor", "viewer")
+
+
+@pytest.mark.parametrize(
+    ("organization_role", "workspace_role", "expected"),
+    [
+        ("owner", None, "admin"),
+        ("admin", None, "admin"),
+        ("member", None, None),
+        ("member", "editor", "editor"),
+        ("owner", "viewer", "viewer"),
+    ],
+)
+def test_effective_workspace_role(
+    organization_role: str,
+    workspace_role: str | None,
+    expected: str | None,
+) -> None:
+    access = WorkspaceAccess(
+        workspace=SimpleNamespace(),
+        organization_membership=SimpleNamespace(role=organization_role),
+        workspace_membership=(
+            SimpleNamespace(role=workspace_role) if workspace_role is not None else None
+        ),
+    )
+    assert _effective_workspace_role(access) == expected
