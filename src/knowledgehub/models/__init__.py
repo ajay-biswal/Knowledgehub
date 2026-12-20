@@ -1,6 +1,7 @@
 """Model registration for SQLAlchemy metadata and Alembic."""
 
 from knowledgehub.models.document import Document
+from knowledgehub.models.document_chunk import DocumentChunk
 from knowledgehub.models.document_version import DocumentVersion
 from knowledgehub.models.organization import Organization
 from knowledgehub.models.organization_member import OrganizationMember
@@ -17,6 +18,7 @@ __all__ = [
     "OutboxEvent",
     "ProcessedEvent",
     "Document",
+    "DocumentChunk",
     "DocumentVersion",
     "RefreshToken",
     "User",
