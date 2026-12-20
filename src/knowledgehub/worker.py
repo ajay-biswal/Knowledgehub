@@ -21,7 +21,7 @@ from knowledgehub.services.event_consumer import (
 
 
 async def run_worker() -> None:
-    """Run a standalone observer worker; the API process never starts a consumer."""
+    """Run the dedicated document-processing worker; the API never consumes Kafka."""
     settings = get_settings()
     engine, session_factory = create_database(settings)
     producer = KafkaProducer(settings)
