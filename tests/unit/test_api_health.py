@@ -152,3 +152,27 @@ async def test_readiness_hides_database_errors() -> None:
     assert response.status_code == 503
     assert response.json() == {"detail": "not_ready"}
     assert "private-value" not in response.text
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("origin", ["http://localhost:5173", "http://127.0.0.1:5173"])
+async def test_auth_preflight_allows_local_frontend_origin(origin: str) -> None:
+    app = create_app(Settings(_env_file=None))
+
+    async with AsyncClient(
+        transport=ASGITransport(app=app),
+        base_url="http://testserver",
+    ) as client:
+        response = await client.options(
+            "/api/v1/auth/register",
+            headers={
+                "Origin": origin,
+                "Access-Control-Request-Method": "POST",
+                "Access-Control-Request-Headers": "content-type",
+            },
+        )
+
+    assert response.status_code == 200
+    assert response.headers["access-control-allow-origin"] == origin
+    assert response.headers["access-control-allow-credentials"] == "true"
+    assert "POST" in response.headers["access-control-allow-methods"]
