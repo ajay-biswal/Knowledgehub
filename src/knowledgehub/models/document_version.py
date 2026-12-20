@@ -35,6 +35,7 @@ class DocumentVersion(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         UniqueConstraint(
             "document_id", "version_number", name="uq_document_versions_document_version"
         ),
+        UniqueConstraint("id", "organization_id", name="uq_document_versions_id_organization"),
         UniqueConstraint("storage_key", name="uq_document_versions_storage_key"),
         CheckConstraint("version_number > 0", name="version_number_positive"),
         CheckConstraint("size_bytes > 0", name="size_bytes_positive"),
