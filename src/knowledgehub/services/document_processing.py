@@ -34,7 +34,7 @@ def normalize_extracted_text(value: str) -> str:
     normalized = unicodedata.normalize("NFC", value)
     normalized = normalized.replace("\r\n", "\n").replace("\r", "\n")
     normalized = _CONTROL_CHARACTERS.sub("", normalized)
-    lines = [_HORIZONTAL_WHITESPACE.sub(" ", line).strip(" \\t") for line in normalized.split("\n")]
+    lines = [_HORIZONTAL_WHITESPACE.sub(" ", line).strip(" \t") for line in normalized.split("\n")]
     normalized = "\n".join(lines)
     normalized = _EXCESSIVE_NEWLINES.sub("\n\n", normalized)
     return normalized.strip(" \\t\\n")
