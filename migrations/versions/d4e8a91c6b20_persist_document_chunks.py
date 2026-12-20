@@ -17,6 +17,9 @@ depends_on: str | Sequence[str] | None = None
 
 
 def upgrade() -> None:
+    op.create_unique_constraint(
+        "uq_document_versions_id_organization", "document_versions", ["id", "organization_id"]
+    )
     op.create_table(
         "document_chunks",
         sa.Column("organization_id", sa.Uuid(), nullable=False),
@@ -41,8 +44,9 @@ def upgrade() -> None:
             ondelete="CASCADE",
         ),
         sa.ForeignKeyConstraint(
-            ["document_version_id"], ["document_versions.id"],
-            name="fk_document_chunks_document_version_id_document_versions",
+            ["document_version_id", "organization_id"],
+            ["document_versions.id", "document_versions.organization_id"],
+            name="fk_document_chunks_version_organization",
             ondelete="CASCADE",
         ),
         sa.ForeignKeyConstraint(
@@ -71,3 +75,6 @@ def downgrade() -> None:
     op.drop_index("ix_document_chunks_organization_document", table_name="document_chunks")
     op.drop_index("ix_document_chunks_document_version", table_name="document_chunks")
     op.drop_table("document_chunks")
+    op.drop_constraint(
+        "uq_document_versions_id_organization", "document_versions", type_="unique"
+    )
