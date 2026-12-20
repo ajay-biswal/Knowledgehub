@@ -139,7 +139,15 @@ class OutboxPublisher:
             except asyncio.CancelledError:
                 raise
             except Exception as exc:
-                logger.error("outbox.poll.failed", extra={"error_type": type(exc).__name__})
+                original_error = getattr(exc, "orig", None)
+                sqlstate = getattr(original_error, "sqlstate", None)
+                logger.exception(
+                    "outbox.poll.failed",
+                    extra={
+                        "error_type": type(exc).__name__,
+                        "sqlstate": sqlstate if isinstance(sqlstate, str) else None,
+                    },
+                )
                 count = 0
             if count:
                 continue

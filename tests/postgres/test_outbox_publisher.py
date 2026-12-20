@@ -72,6 +72,16 @@ class RecordingProducer:
         self.events.append(event)
 
 
+async def test_empty_outbox_poll_returns_without_publishing(
+    pg_session_factory: async_sessionmaker[AsyncSession],
+) -> None:
+    producer = RecordingProducer()
+    publisher = OutboxPublisher(pg_session_factory, producer, Settings(_env_file=None))
+
+    assert await publisher.run_once() == 0
+    assert producer.events == []
+
+
 async def test_concurrent_publishers_claim_disjoint_rows(
     pg_session_factory: async_sessionmaker[AsyncSession],
 ) -> None:
@@ -174,8 +184,19 @@ async def test_publish_then_database_failure_can_duplicate_after_lease_expiry(
     producer = RecordingProducer()
     publisher = OutboxPublisher(pg_session_factory, producer, Settings(_env_file=None))
 
-    async def fail_status_update(_event_id: UUID) -> None:
-        raise RuntimeError("simulated PostgreSQL status update failure")
+    async def fail_status_update(event_id: UUID) -> None:
+        async with pg_session_factory() as session, session.begin():
+            await session.execute(
+                update(OutboxEvent)
+                .where(OutboxEvent.id == event_id)
+                .values(
+                    status="published",
+                    published_at=datetime.now(UTC),
+                    locked_until=None,
+                    locked_by=None,
+                )
+            )
+            raise RuntimeError("simulated PostgreSQL status update failure")
 
     publisher._mark_published = fail_status_update  # type: ignore[method-assign]
     with pytest.raises(RuntimeError, match="status update failure"):
@@ -183,6 +204,7 @@ async def test_publish_then_database_failure_can_duplicate_after_lease_expiry(
     assert len(producer.events) == 1
     row = await _row(pg_session_factory, row_id)
     assert row.status == "processing"
+    assert row.published_at is None
 
     async with pg_session_factory() as session:
         await session.execute(
