@@ -1,0 +1,70 @@
+[project]
+name = "knowledgehub"
+version = "0.1.0"
+description = "KnowledgeHub backend foundation"
+readme = "README.md"
+authors = [
+    { name = "ajay-biswal", email = "ajaybiswalk@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "alembic>=1.13,<2",
+    "aiokafka>=0.15,<0.16",
+    "asyncpg>=0.29,<1",
+    "fastapi>=0.115,<1",
+    "email-validator>=2.2,<3",
+    "pydantic-settings>=2.6,<3",
+    "python-multipart>=0.0.18,<1",
+    "pyjwt>=2.10,<3",
+    "pwdlib[argon2]>=0.2.1,<1",
+    "qdrant-client>=1.12,<2",
+    "redis>=5,<9",
+    "sqlalchemy[asyncio]>=2,<3",
+    "structlog>=24.4,<26",
+    "uvicorn[standard]>=0.30,<1",
+    "pypdf>=5,<8",
+    "python-docx>=1.1,<2",
+]
+
+[project.scripts]
+knowledgehub = "knowledgehub:main"
+knowledgehub-consumer = "knowledgehub.worker:main"
+
+[dependency-groups]
+dev = [
+    "httpx>=0.27,<1",
+    "mypy>=1.13,<2",
+    "pytest>=8,<9",
+    "pytest-asyncio>=0.24,<2",
+    "ruff>=0.8,<1",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+markers = [
+    "http_integration: HTTP integration tests using an isolated PostgreSQL schema",
+    "postgres: PostgreSQL-specific locking and transaction tests",
+    "kafka_integration: Kafka integration tests requiring a live broker",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+plugins = ["pydantic.mypy"]
+warn_unused_configs = true
+files = ["src/knowledgehub"]
+
+[build-system]
+requires = ["uv_build>=0.13.13,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.uv]
+package = true
