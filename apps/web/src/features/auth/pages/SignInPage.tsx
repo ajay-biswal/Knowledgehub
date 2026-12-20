@@ -2,9 +2,10 @@ import { useState, type FormEvent } from "react";
 import { AuthField } from "../components/AuthField";
 import { AuthLayout } from "../components/AuthLayout";
 import { signIn } from "../auth.service";
+import type { AuthUser } from "../types";
 
 interface SignInPageProps {
-  onAuthenticated: () => void;
+  onAuthenticated: (user: AuthUser) => void;
   onCreateAccount: () => void;
 }
 
@@ -20,8 +21,8 @@ export function SignInPage({ onAuthenticated, onCreateAccount }: SignInPageProps
     setError(null);
     setIsSubmitting(true);
     try {
-      await signIn({ email: email.trim(), password });
-      onAuthenticated();
+      const user = await signIn({ email: email.trim(), password });
+      onAuthenticated(user);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Unable to sign in.");
     } finally {
