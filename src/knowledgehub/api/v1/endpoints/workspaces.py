@@ -45,16 +45,16 @@ async def create_workspace(
 ) -> Workspace:
     workspace = Workspace(organization_id=organization_id, name=body.name, slug=body.slug)
     session.add(workspace)
-    await session.flush()
-    session.add(
-        WorkspaceMember(
-            workspace_id=workspace.id,
-            organization_id=organization_id,
-            user_id=membership.user_id,
-            role="admin",
-        )
-    )
     try:
+        await session.flush()
+        session.add(
+            WorkspaceMember(
+                workspace_id=workspace.id,
+                organization_id=organization_id,
+                user_id=membership.user_id,
+                role="admin",
+            )
+        )
         async with commit_on_success(session):
             pass
     except IntegrityError:
