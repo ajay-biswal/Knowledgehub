@@ -150,12 +150,21 @@ async def get_workspace_access(
     return WorkspaceAccess(workspace, organization_membership, workspace_membership)
 
 
+def _effective_workspace_role(access: WorkspaceAccess) -> str | None:
+    """Organization owners/admins retain administrative access to their workspaces."""
+    if access.workspace_membership is not None:
+        return access.workspace_membership.role
+    if access.organization_membership.role in {"owner", "admin"}:
+        return "admin"
+    return None
+
+
 def require_workspace_permission(permission: WorkspacePermission) -> Callable[..., Any]:
     async def check_permission(
         access: WorkspaceAccess = Depends(get_workspace_access),
     ) -> WorkspaceAccess:
-        membership = access.workspace_membership
-        if membership is None or not has_workspace_permission(membership.role, permission):
+        role = _effective_workspace_role(access)
+        if role is None or not has_workspace_permission(role, permission):
             raise HTTPException(status_code=403, detail="insufficient_workspace_role")
         return access
 
@@ -203,10 +212,10 @@ def require_document_workspace_permission(
     async def check_permission(
         access: WorkspaceAccess = Depends(get_document_workspace_access),
     ) -> WorkspaceAccess:
-        membership = access.workspace_membership
-        if membership is None or not has_workspace_permission(membership.role, permission):
+        role = _effective_workspace_role(access)
+        if role is None or not has_workspace_permission(role, permission):
             # Hide document existence from users outside its workspace.
-            if membership is None:
+            if role is None:
                 raise HTTPException(status_code=404, detail="document_not_found")
             raise HTTPException(status_code=403, detail="insufficient_workspace_role")
         return access
