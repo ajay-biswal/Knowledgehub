@@ -25,6 +25,12 @@ class Settings(BaseSettings):
     app_version: str = "0.1.0"
     debug: bool = False
     api_v1_prefix: str = "/api/v1"
+    cors_allowed_origins: list[str] = Field(
+        default_factory=lambda: [
+            "http://localhost:5173",
+            "http://127.0.0.1:5173",
+        ]
+    )
     database_url: PostgresDsn = Field(
         default="postgresql+asyncpg://knowledgehub:knowledgehub@127.0.0.1:5436/knowledgehub",
         validate_default=True,
